@@ -28,7 +28,7 @@ Completar las funcionalidades obligatorias (lectura manual, cupos, administraci�
 | HU-08 | Administrar tarifas, franjas y cupos | Valentina | 3 | Terminado |
 | HU-09 | Consultar eventos y cobros | Juan | 2 | Terminado |
 | TT-11 | Lectura de placas con la cámara del celular (reemplaza a TT-10) | Juan | 2 | Terminado |
-| TT-08 | Release v1.0.0 hacia `main`, con commits de los cuatro integrantes | Juan Manuel | — | Por hacer |
+| TT-08 | Release v1.0.0 hacia `main`, con commits de los cuatro integrantes | Juan Manuel | — | Terminado |
 | OBS-1 | Mostrar el cobro generado en la pantalla de entrada | Juan | — | Terminado |
 | OBS-2 | Rechazo limpio de ingresos simultáneos de la misma placa (bloqueo de la fila de cupo) | Juan | — | Terminado |
 | OBS-3 | Mover el clasificador de placas a `comun` | Juan | — | Terminado |
@@ -191,7 +191,7 @@ Recorrido en vivo con los cuatro integrantes, con la base limpia (`docker compos
 | HU-09 Consultar eventos y cobros | Columnas de eventos y cobros, orden del más reciente al más antiguo, filtros combinados, "No hay registros" y rango de fechas inválido; consultado como operador y como administrador (CA-1 a CA-8) | Aceptada |
 
 - Historias del Sprint 1 repetidas en el recorrido, sin regresiones: HU-01 (normalización de `abc-123`, carro, moto, formato inválido, lectura con la cámara, anti-passback), HU-02 (cobro nocturno de $3.000, moto sin cobro, reingreso sin cobro nuevo), HU-03 (pago insuficiente rechazado, cambio, pase hasta las 5:59 a. m.), HU-04 (NO ABRE con cobro pendiente y sin ingreso, ABRE pagado y sin cobro) y HU-05 (mensaje genérico, rutas por rol, 401 sin sesión, contraseñas con BCrypt).
-- Tareas técnicas: TT-11 (lectura de placas con la cámara del celular) terminada. TT-08 (release v1.0.0) pendiente al cierre de la review.
+- Tareas técnicas: TT-11 (lectura de placas con la cámara del celular) terminada. TT-08 (release v1.0.0) pendiente al cierre de la review; se terminó ese mismo día (ver Evidencia).
 - Observaciones: OBS-1 a OBS-3, OBS-5, OBS-6 y OBS-7 terminadas. En el ensayo del sábado apareció una prueba de HU-08 que dependía de una base vacía; se corrigió en el PR #42.
 - Ajustes pedidos en la review: un ícono de cámara en lugar del emoji y una moto en la vista de la sede cuando se elige "Moto". Se hicieron y se fusionaron el mismo día (PR #43).
 - Suite automatizada al cierre: 188 pruebas en verde (`.\mvnw clean test`).
@@ -205,5 +205,10 @@ Recorrido en vivo con los cuatro integrantes, con la base limpia (`docker compos
 
 ## Evidencia
 
-- Captura del tablero al cierre:
-- Captura del burn-up:
+- Captura del tablero al cierre: `capturas/sprint-2-tablero.png`
+- Captura del burn-up: `capturas/sprint-2-burnup.png`
+- Release v1.0.0 (TT-08): rama `release/1.0.0` fusionada en `main` (PR #46) y de vuelta en `develop` (PR #47); etiqueta `v1.0.0` y GitHub Release publicados. `main` tiene commits de los cuatro integrantes.
+- HU-09: `capturas/s2-hu09-consultas.png`, `capturas/s2-hu09-rango-invalido.png` y `capturas/s2-hu09-pruebas.png`
+- OBS-1 y OBS-2: `capturas/s2-obs1-cobro-entrada.png` y `capturas/s2-obs2-pruebas.png`
+- TT-11 (cámara del celular): `capturas/s2-tt11-*.png` (carro, moto, moto tomada como carro, sin placa, foto lejana, reflejo, lectura en el PC y salida con cobro pendiente)
+- Suite completa al cierre: 188 pruebas en verde con `.\mvnw clean test`
