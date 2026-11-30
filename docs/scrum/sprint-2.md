@@ -55,7 +55,10 @@ Total de historias: 12 puntos, más TT-11 (2 puntos). Las observaciones (OBS) sa
 - Hice: revisión de la asignación de HU-08 (administración, 3 puntos) y preparación del entorno para arrancar el desarrollo.
 - Haré: crear la rama `feature/HU-08-admin-tarifas`, leer los criterios CA-1 a CA-7 en `03-product-backlog.md` y coordinar con Miguel dónde se guarda el umbral de confianza (HU-08 lo edita y HU-06 lo lee) y con Juan Manuel cómo contar los vehículos que están adentro (CA-5).
 - Bloqueos: falta definir con Miguel y Juan Manuel esos dos puntos técnicos antes de codificar la validación.
-(pegar el daily de Miguel)
+**Miguel**
+- Hice: leí la asignación de HU-06 (validación manual, 5 puntos) y sus criterios CA-1 a CA-8 en el backlog.
+- Haré: crear la rama de HU-06 y empezar por el carril de entrada.
+- Bloqueos: ninguno.
 
 ### Martes 24 de noviembre
 
@@ -74,7 +77,10 @@ Total de historias: 12 puntos, más TT-11 (2 puntos). Las observaciones (OBS) sa
 - Hice: creé la rama `feature/HU-08-admin-tarifas` y leí los criterios CA-1 a CA-7 de HU-08. Con lo que respondió Juan Manuel ya quedaron definidos los dos puntos técnicos: el umbral de confianza se edita en la fila `umbral_confianza` de la tabla `parametro` y los vehículos que están adentro se cuentan con las estancias sin hora de salida.
 - Haré: el backend de HU-08 solo para el administrador: tarifas con la regla de que la nocturna sea menor que la diurna (salvo las motos en $0) y ninguna negativa, franjas que cubran las 24 horas sin solaparse, cupos que no queden por debajo de los vehículos que están adentro y umbral entre 0 y 1. Después, sus pruebas y la pantalla `/administracion`.
 - Bloqueos: ninguno.
-(pegar el daily de Miguel)
+**Miguel**
+- Hice: primer intento de HU-06 en mi rama local. Quedó con varios errores, así que lo descarté para empezar de nuevo desde `develop` actualizado.
+- Haré: rehacer HU-06 siguiendo la guía del equipo.
+- Bloqueos: el primer intento no se podía aprovechar; se resolvió reiniciando la rama.
 
 ### Miércoles 25 de noviembre
 
@@ -83,25 +89,53 @@ Total de historias: 12 puntos, más TT-11 (2 puntos). Las observaciones (OBS) sa
 - Haré: jueves y viernes, borrador del documento de análisis A y B y estructura del manual de usuario. Revisar los PR que me asignen.
 - Bloqueos: ninguno.
 - Pedido al equipo: revisar el PR de TT-11 (Juan Manuel o Valentina). Miguel, TT-11 también modifica `Simulador.jsx` (botón de cámara y mensajes); tu cambio en `interpretar` no se cruza con el mío, pero haz `git merge develop` antes de fusionar HU-06.
-(pegar el daily de Juan Manuel)
-(pegar el daily de Valentina)
-(pegar el daily de Miguel)
+**Juan Manuel**
+- Hice: revisé y fusioné el PR #35 de TT-11 (lectura de placas con la cámara del celular).
+- Haré: revisar los PR de HU-06 y HU-08 cuando se abran.
+- Bloqueos: ninguno.
+**Valentina**
+- Hice: avancé HU-08 en mi rama local: reglas de tarifas, franjas, cupos y umbral.
+- Haré: terminar la pantalla de Administración y abrir los PR.
+- Bloqueos: ninguno.
+**Miguel**
+- Hice: HU-06, validación manual de lecturas dudosas, en `feature/HU-06-lectura-manual`. Cuando la cámara lee una placa con confianza menor que el umbral, el carril ya no decide solo: la lectura queda pendiente y el operador la confirma o la corrige desde la tarjeta "Validación manual", debajo del carril en `/entrada` y en `/salida`. La placa del operador recorre la misma cadena de reglas del carril (formato, anti-passback, cupo, ingreso y deuda), salvo el filtro de confianza, así que no se repite ninguna regla. El mismo evento se actualiza como lectura manual con el usuario que la validó, sin migraciones. La salida ahora también revisa la confianza: con una lectura dudosa la barrera no se mueve. Si la placa digitada no tiene formato válido, se avisa y la lectura sigue pendiente. Paquete nuevo `validacion/` con GET y POST `/api/validaciones`, y `UmbralConfianza` pasó a `comun/` porque ahora lo usan los dos carriles. 23 pruebas nuevas (una de integración contra la base real), 166 en total más las del PR de Juan. Lint y build limpios, PR abierto hacia `develop`, revisor Juan. También hice OBS-6: Javadoc de `NuevoCobro`.
+- Haré: atender las observaciones que Juan deje en el PR de HU-06 y revisar los PR que me asignen.
+- Bloqueos: ninguno. Hice `git merge develop` antes del PR, como pidió Juan; el cambio de HU-06 en `interpretar` de `Simulador.jsx` no se cruza con el de TT-11.
+- Pedido al equipo: revisar el PR de HU-06 (Juan). Valentina: `UmbralConfianza` ahora está en `com.uam.parqueadero.comun`; si en HU-08 importaste `com.uam.parqueadero.entrada.UmbralConfianza`, solo cambia ese import cuando hagas `git merge develop`.
 
 ### Jueves 26 de noviembre
 
 **Juan**
 - Ausente por otras actividades académicas.
-(pegar el daily de Juan Manuel)
-(pegar el daily de Valentina)
-(pegar el daily de Miguel)
+**Juan Manuel**
+- Hice: revisé y fusioné los PR #37 (HU-08), #38 (OBS-7), #39 (OBS-5) y #40 (interfaces de pasarela de pagos y facturación electrónica).
+- Haré: preparar el release v1.0.0 y empezar la propuesta de infraestructura.
+- Bloqueos: ninguno.
+**Valentina**
+- Hice: terminé HU-08. La pantalla de Administración permite cambiar tarifas, franjas, cupos y el umbral de confianza. Verifiqué en Docker que se rechaza una tarifa nocturna mayor que la diurna y que los cambios válidos persisten. También cerré OBS-7, agregué las pruebas de concurrencia de OBS-5 y dejé definidas las interfaces de pasarela de pagos y facturación electrónica. Los cuatro PR (#37, #38, #39 y #40) fueron aprobados por Juan Manuel y fusionados en `develop`. Pasaron 188 pruebas en la verificación conjunta. Dejé las capturas y validé el script SQL en una base vacía.
+- Haré: adjuntar el PR y las capturas a la tarjeta de HU-08, avanzar con los manuales de instalación y administración y preparar el escenario 7 para el ensayo.
+- Bloqueos: ninguno.
+**Miguel**
+- Hice: el PR de HU-06 (#36) quedó aprobado por Juan y fusionado en `develop`.
+- Haré: los diagramas a mano del documento de análisis (parte C).
+- Bloqueos: ninguno.
 
 ### Viernes 27 de noviembre
 
 **Juan**
 - Ausente por otras actividades académicas.
-(pegar el daily de Juan Manuel)
-(pegar el daily de Valentina)
-(pegar el daily de Miguel)
+**Juan Manuel**
+- Hice: sin avances en el repositorio; el día se fue en otras materias.
+- Haré: retomar la propuesta de infraestructura el sábado.
+- Bloqueos: la carga de otras materias.
+**Valentina**
+- Hice: sin avances en el repositorio; el día se fue en otras materias.
+- Haré: retomar los manuales de instalación y administración.
+- Bloqueos: la carga de otras materias.
+**Miguel**
+- Hice: sin avances en el repositorio; el día se fue en otras materias.
+- Haré: retomar los diagramas de la parte C.
+- Bloqueos: la carga de otras materias.
 
 ### Sábado 28 de noviembre
 
@@ -110,9 +144,18 @@ Total de historias: 12 puntos, más TT-11 (2 puntos). Las observaciones (OBS) sa
 - Haré: ensayo de los 8 escenarios de la demo con Docker desde cero y con el celular, y de ahí las capturas del manual de usuario. Borrador del documento de análisis A y B. El domingo, la review como PO y el release v1.0.0 con Juan Manuel.
 - Bloqueos: no hay fecha oficial de entrega; trabajamos con la sustentación el miércoles 2 de diciembre, así que el `.zip` debe quedar listo el martes 1.
 - Pedido al equipo: desde hoy no entra código nuevo a `develop`, salvo correcciones que salgan del ensayo. Cada uno envía su parte del documento de análisis y de los manuales a más tardar el domingo.
-(pegar el daily de Juan Manuel)
-(pegar el daily de Valentina)
-(pegar el daily de Miguel)
+**Juan Manuel**
+- Hice: revisé y fusioné los PR #41 (tablero y dailies del Sprint 2) y #42 (arreglo de la prueba de cupo de HU-08 que encontró el ensayo).
+- Haré: la review del Sprint 2 el domingo y el release v1.0.0.
+- Bloqueos: ninguno.
+**Valentina**
+- Hice: preparé el escenario 7 (tarifa nocturna mayor que la diurna) para el ensayo y avancé los manuales de instalación y administración.
+- Haré: la review del domingo.
+- Bloqueos: ninguno.
+**Miguel**
+- Hice: avancé los diagramas a mano de la parte C.
+- Haré: la review del domingo.
+- Bloqueos: ninguno.
 
 ### Domingo 29 de noviembre
 
@@ -121,9 +164,18 @@ Total de historias: 12 puntos, más TT-11 (2 puntos). Las observaciones (OBS) sa
 - Haré: el release v1.0.0 con Juan Manuel, capturas nuevas del simulador para el manual de usuario y las secciones A.3, A.4 y B del documento de análisis.
 - Bloqueos: ninguno.
 - Pedido al equipo: entregar el lunes 30 las partes del documento de análisis, la propuesta de infraestructura, los manuales y la carpeta EJECUTABLE, para armar el `.zip` el martes 1.
-(pegar el daily de Juan Manuel)
-(pegar el daily de Valentina)
-(pegar el daily de Miguel)
+**Juan Manuel**
+- Hice: review en vivo del Sprint 2 con el equipo; revisé y fusioné el PR #43 (moto e ícono de cámara), con los ajustes que pidió la review.
+- Haré: el release v1.0.0 con Juan y la propuesta de infraestructura.
+- Bloqueos: ninguno.
+**Valentina**
+- Hice: participé en la review en vivo; el PO aceptó HU-08.
+- Haré: terminar los manuales de instalación y administración y la carpeta EJECUTABLE (script SQL e icono).
+- Bloqueos: ninguno.
+**Miguel**
+- Hice: participé en la review en vivo; el PO aceptó HU-06.
+- Haré: terminar los diagramas a mano de la parte C.
+- Bloqueos: ninguno.
 
 ## Review (domingo 29 de noviembre)
 
