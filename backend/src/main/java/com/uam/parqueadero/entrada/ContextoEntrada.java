@@ -3,7 +3,7 @@ package com.uam.parqueadero.entrada;
 import java.time.Instant;
 import java.util.UUID;
 
-import com.uam.parqueadero.salida.TipoVehiculoDetectado;
+import com.uam.parqueadero.comun.TipoVehiculoDetectado;
 
 /**
  * Datos que recorren la cadena de validaciones del ingreso. Cada paso lee lo que necesita,
@@ -16,15 +16,32 @@ public class ContextoEntrada {
     private final LecturaPlaca lectura;
     private final UUID sedeId;
     private final Instant ahora;
+    private final boolean manual;
     private TipoVehiculoDetectado tipo;
     private EstadoIngreso estado = EstadoIngreso.PERMITIDO;
     private String motivo = MOTIVO_REGISTRADO;
     private boolean decidido;
+    private boolean lleno;
 
     public ContextoEntrada(LecturaPlaca lectura, UUID sedeId, Instant ahora) {
+        this(lectura, sedeId, ahora, false);
+    }
+
+    private ContextoEntrada(LecturaPlaca lectura, UUID sedeId, Instant ahora, boolean manual) {
         this.lectura = lectura;
         this.sedeId = sedeId;
         this.ahora = ahora;
+        this.manual = manual;
+    }
+
+    /** Contexto de una lectura que el operador ya confirmó o corrigió (HU-06). */
+    public static ContextoEntrada manual(LecturaPlaca lectura, UUID sedeId, Instant ahora) {
+        return new ContextoEntrada(lectura, sedeId, ahora, true);
+    }
+
+    /** {@code true} si la placa la validó el operador; entonces no se vuelve a exigir confianza. */
+    public boolean manual() {
+        return manual;
     }
 
     public LecturaPlaca lectura() {
@@ -55,6 +72,17 @@ public class ContextoEntrada {
     /** Rechaza la lectura; la cadena se detiene en el paso que llama a este método. */
     public void rechazar(String motivo) {
         decidir(EstadoIngreso.RECHAZADO, motivo);
+    }
+
+    /** Rechaza la lectura porque el tipo de vehículo no tiene cupo (HU-07); la pantalla muestra LLENO. */
+    public void rechazarPorCupo(String motivo) {
+        this.lleno = true;
+        rechazar(motivo);
+    }
+
+    /** {@code true} si el ingreso se rechazó porque el tipo de vehículo no tiene cupo. */
+    public boolean lleno() {
+        return lleno;
     }
 
     /** Deja la lectura para validación manual; la cadena también se detiene. */

@@ -4,6 +4,7 @@ import { get } from '../services/api.js';
 import PlacaVisual from './PlacaVisual.jsx';
 import BannerResultado from './BannerResultado.jsx';
 import IndicadorBarrera from './IndicadorBarrera.jsx';
+import CobroGenerado from './CobroGenerado.jsx';
 
 const INTERVALO_MS = 2000;
 
@@ -13,6 +14,9 @@ const BANNERS = {
   PENDIENTE_VALIDACION: { tipo: 'aviso', texto: 'VALIDACIÓN MANUAL' },
   RECHAZADO: { tipo: 'error', texto: 'INGRESO RECHAZADO' },
 };
+
+/** Un ingreso rechazado por falta de cupo se muestra como LLENO (HU-07). */
+const BANNER_LLENO = { tipo: 'error', texto: 'LLENO · Barrera cerrada' };
 
 function Fila({ etiqueta, valor }) {
   return (
@@ -45,7 +49,7 @@ export default function CarrilEntrada({ version }) {
     };
   }, [version]);
 
-  const banner = lectura && BANNERS[lectura.resultado];
+  const banner = lectura && (lectura.lleno ? BANNER_LLENO : BANNERS[lectura.resultado]);
 
   return (
     <Card>
@@ -60,7 +64,7 @@ export default function CarrilEntrada({ version }) {
             </div>
             <Fila etiqueta="Tipo de vehículo" valor={lectura.tipoVehiculo ?? '—'} />
             <Fila etiqueta="Confianza" valor={`${Math.round(lectura.confianza * 100)} %`} />
-            <Fila etiqueta="Lectura" valor="Automática" />
+            <Fila etiqueta="Lectura" valor={lectura.manual ? 'Manual (operador)' : 'Automática'} />
             <Fila
               etiqueta="Hora"
               valor={new Date(lectura.ocurridoEn).toLocaleTimeString('es-CO', {
@@ -68,10 +72,18 @@ export default function CarrilEntrada({ version }) {
                 minute: '2-digit',
               })}
             />
+            {lectura.resultado === 'PERMITIDO' && (
+              <CobroGenerado key={lectura.ocurridoEn} placa={lectura.placa} />
+            )}
             <div className="my-3">
               <BannerResultado tipo={banner.tipo}>{banner.texto}</BannerResultado>
             </div>
-            <p className="fw-semibold">Motivo: {lectura.motivo}</p>
+            <p className="fw-semibold">Motivo: {lectura.lleno ? lectura.motivo.replace(/^LLENO:\s*/, '') : lectura.motivo}</p>
+            {lectura.lleno && (
+              <p className="text-secondary small">
+                No se registró el ingreso ni se generó cobro. El intento quedó en el registro de eventos.
+              </p>
+            )}
             <IndicadorBarrera abierta={lectura.resultado === 'PERMITIDO'} />
           </>
         )}
