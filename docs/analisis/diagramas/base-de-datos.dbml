@@ -1,0 +1,139 @@
+// Modelo entidad-relación del MVP Parqueadero (igual a V1__esquema_inicial.sql)
+
+Table sede {
+  id uuid [pk]
+  nombre varchar(80) [not null, unique]
+  activa boolean [not null]
+}
+
+Table tipo_vehiculo {
+  id uuid [pk]
+  codigo varchar(20) [not null, unique]
+  nombre varchar(40) [not null]
+  patron_placa varchar(60) [not null]
+}
+
+Table franja {
+  id uuid [pk]
+  codigo varchar(20) [not null, unique]
+  hora_inicio time [not null]
+  hora_fin time [not null]
+}
+
+Table usuario {
+  id uuid [pk]
+  nombre_usuario varchar(40) [not null, unique]
+  contrasena_hash varchar(100) [not null]
+  rol varchar(20) [not null]
+  activo boolean [not null]
+}
+
+Table parametro {
+  clave varchar(60) [pk]
+  valor varchar(120) [not null]
+  descripcion varchar(200)
+}
+
+Table tarifa {
+  id uuid [pk]
+  sede_id uuid [not null]
+  tipo_vehiculo_id uuid [not null]
+  franja_id uuid [not null]
+  valor numeric(12,2) [not null]
+  vigente_desde timestamptz [not null]
+  vigente_hasta timestamptz
+}
+
+Table cupo {
+  id uuid [pk]
+  sede_id uuid [not null]
+  tipo_vehiculo_id uuid [not null]
+  capacidad integer [not null]
+
+  indexes {
+    (sede_id, tipo_vehiculo_id) [unique]
+  }
+}
+
+Table evento_acceso {
+  id uuid [pk]
+  sede_id uuid [not null]
+  carril varchar(10) [not null]
+  placa varchar(6) [not null]
+  placa_leida varchar(20) [not null]
+  tipo_vehiculo_id uuid [not null]
+  confianza numeric(3,2) [not null]
+  tipo_lectura varchar(12) [not null]
+  validado_por_id uuid
+  resultado varchar(25) [not null]
+  motivo varchar(200)
+  ocurrido_en timestamptz [not null]
+  dia_operativo date [not null]
+}
+
+Table estancia {
+  id uuid [pk]
+  sede_id uuid [not null]
+  placa varchar(6) [not null]
+  tipo_vehiculo_id uuid [not null]
+  ingreso_evento_id uuid [not null]
+  salida_evento_id uuid
+  ingreso_en timestamptz [not null]
+  salida_en timestamptz
+}
+
+Table cobro {
+  id uuid [pk]
+  sede_id uuid [not null]
+  placa varchar(6) [not null]
+  tipo_vehiculo_id uuid [not null]
+  dia_operativo date [not null]
+  franja_id uuid [not null]
+  tarifa_id uuid [not null]
+  valor numeric(12,2) [not null]
+  estado varchar(12) [not null]
+  ingreso_evento_id uuid [not null]
+  creado_en timestamptz [not null]
+
+  indexes {
+    (placa, sede_id, dia_operativo) [unique]
+  }
+}
+
+Table pago {
+  id uuid [pk]
+  cobro_id uuid [not null, unique]
+  valor numeric(12,2) [not null]
+  valor_recibido numeric(12,2) [not null]
+  cambio numeric(12,2) [not null]
+  medio varchar(20) [not null]
+  recibido_por_id uuid [not null]
+  pagado_en timestamptz [not null]
+  pase_vigente_hasta timestamptz [not null]
+}
+
+// Relaciones (llaves foráneas)
+Ref: tarifa.sede_id > sede.id
+Ref: tarifa.tipo_vehiculo_id > tipo_vehiculo.id
+Ref: tarifa.franja_id > franja.id
+
+Ref: cupo.sede_id > sede.id
+Ref: cupo.tipo_vehiculo_id > tipo_vehiculo.id
+
+Ref: evento_acceso.sede_id > sede.id
+Ref: evento_acceso.tipo_vehiculo_id > tipo_vehiculo.id
+Ref: evento_acceso.validado_por_id > usuario.id
+
+Ref: estancia.sede_id > sede.id
+Ref: estancia.tipo_vehiculo_id > tipo_vehiculo.id
+Ref: estancia.ingreso_evento_id > evento_acceso.id
+Ref: estancia.salida_evento_id > evento_acceso.id
+
+Ref: cobro.sede_id > sede.id
+Ref: cobro.tipo_vehiculo_id > tipo_vehiculo.id
+Ref: cobro.franja_id > franja.id
+Ref: cobro.tarifa_id > tarifa.id
+Ref: cobro.ingreso_evento_id > evento_acceso.id
+
+Ref: pago.cobro_id - cobro.id
+Ref: pago.recibido_por_id > usuario.id
