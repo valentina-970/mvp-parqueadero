@@ -212,5 +212,5 @@ Total de historias: 24 puntos.
 
 ## Evidencia
  
-- Captura del tablero al cierre: `capturas/sprint-1-tablero.png`
-- Captura del burn-up: `capturas/sprint-1-burnup.png`
+- [Tablero filtrado al Sprint 1](capturas/sprint-1-tablero.png): cinco historias terminadas en la captura del 30 de noviembre de 2026.
+- [Burn-up filtrado al Sprint 1](capturas/sprint-1-burnup.png): evolución de las cinco historias, vista de GitHub Projects del 30 de noviembre de 2026.
