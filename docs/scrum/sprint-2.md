@@ -23,11 +23,11 @@ Completar las funcionalidades obligatorias (lectura manual, cupos, administraci�
 
 | ID | Historia o tarea | Responsable | Puntos | Estado |
 |---|---|---|---|---|
-| HU-06 | Validar manualmente una lectura dudosa | Miguel | 5 | En revisión |
-| HU-07 | Controlar los cupos por tipo de vehículo | Juan Manuel | 2 | En revisión |
-| HU-08 | Administrar tarifas, franjas y cupos | Valentina | 3 | En revisión |
-| HU-09 | Consultar eventos y cobros | Juan | 2 | En revisión |
-| TT-11 | Lectura de placas con la cámara del celular (reemplaza a TT-10) | Juan | 2 | En revisión |
+| HU-06 | Validar manualmente una lectura dudosa | Miguel | 5 | Terminado |
+| HU-07 | Controlar los cupos por tipo de vehículo | Juan Manuel | 2 | Terminado |
+| HU-08 | Administrar tarifas, franjas y cupos | Valentina | 3 | Terminado |
+| HU-09 | Consultar eventos y cobros | Juan | 2 | Terminado |
+| TT-11 | Lectura de placas con la cámara del celular (reemplaza a TT-10) | Juan | 2 | Terminado |
 | TT-08 | Release v1.0.0 hacia `main`, con commits de los cuatro integrantes | Juan Manuel | — | Por hacer |
 | OBS-1 | Mostrar el cobro generado en la pantalla de entrada | Juan | — | Terminado |
 | OBS-2 | Rechazo limpio de ingresos simultáneos de la misma placa (bloqueo de la fila de cupo) | Juan | — | Terminado |
@@ -114,15 +114,42 @@ Total de historias: 12 puntos, más TT-11 (2 puntos). Las observaciones (OBS) sa
 (pegar el daily de Valentina)
 (pegar el daily de Miguel)
 
+### Domingo 29 de noviembre
+
+**Juan**
+- Hice: el ensayo del sábado completo: los 8 escenarios de la demo con Docker desde cero, 28 capturas para el manual de usuario y el arreglo de una prueba de HU-08 que dependía de una base vacía (PR #42). Borrador del manual de usuario y de las secciones A.1 y A.2 del documento de análisis. Hoy, la review en vivo con el equipo: acepté HU-06 a HU-09 y TT-11, y los ajustes visuales que pedimos (ícono de cámara y moto en la vista de la sede) quedaron en `develop` el mismo día (PR #43).
+- Haré: el release v1.0.0 con Juan Manuel, capturas nuevas del simulador para el manual de usuario y las secciones A.3, A.4 y B del documento de análisis.
+- Bloqueos: ninguno.
+- Pedido al equipo: entregar el lunes 30 las partes del documento de análisis, la propuesta de infraestructura, los manuales y la carpeta EJECUTABLE, para armar el `.zip` el martes 1.
+(pegar el daily de Juan Manuel)
+(pegar el daily de Valentina)
+(pegar el daily de Miguel)
+
 ## Review (domingo 29 de noviembre)
 
-- Historias mostradas y resultado del PO (aceptada o devuelta):
+Recorrido en vivo con los cuatro integrantes, con la base limpia (`docker compose down -v` y `up --build`), el simulador en el computador y la cámara del celular. Se verificó cada criterio de aceptación en pantalla; los que no se pueden provocar en vivo (día operativo de madrugada, pago repetido, cobro anulado) los cubren las pruebas automáticas.
+
+- Historias mostradas y resultado del PO:
+
+| Historia | Criterios verificados | Resultado |
+|---|---|---|
+| HU-06 Validar manualmente una lectura dudosa | Lectura al 60 % a validación manual en entrada y salida; corrección con formato inválido rechazada; DEF458 corregida a DEF456 queda como lectura manual con el operador; 80 % exacto entra automático; con el umbral en 0,9, el 85 % pasa a validación (CA-1 a CA-8) | Aceptada |
+| HU-07 Controlar los cupos por tipo de vehículo | Cupos precargados 40 y 20; cupo de motos en 1 con una moto adentro da LLENO sin ingreso ni cobro; los carros siguen entrando; el rechazo queda en eventos; cada salida libera su cupo (CA-1 a CA-7) | Aceptada |
+| HU-08 Administrar tarifas, franjas y cupos | Rechazos de nocturna mayor que la diurna (RN-02), tarifa negativa, franjas solapadas, cupo por debajo de los ocupados y umbral 1,5; con la nocturna en $2.500 el cobro nuevo sale en $2.500 y los anteriores conservan $3.000 (CA-1 a CA-7) | Aceptada |
+| HU-09 Consultar eventos y cobros | Columnas de eventos y cobros, orden del más reciente al más antiguo, filtros combinados, "No hay registros" y rango de fechas inválido; consultado como operador y como administrador (CA-1 a CA-8) | Aceptada |
+
+- Historias del Sprint 1 repetidas en el recorrido, sin regresiones: HU-01 (normalización de `abc-123`, carro, moto, formato inválido, lectura con la cámara, anti-passback), HU-02 (cobro nocturno de $3.000, moto sin cobro, reingreso sin cobro nuevo), HU-03 (pago insuficiente rechazado, cambio, pase hasta las 5:59 a. m.), HU-04 (NO ABRE con cobro pendiente y sin ingreso, ABRE pagado y sin cobro) y HU-05 (mensaje genérico, rutas por rol, 401 sin sesión, contraseñas con BCrypt).
+- Tareas técnicas: TT-11 (lectura de placas con la cámara del celular) terminada. TT-08 (release v1.0.0) pendiente al cierre de la review.
+- Observaciones: OBS-1 a OBS-3, OBS-5, OBS-6 y OBS-7 terminadas. En el ensayo del sábado apareció una prueba de HU-08 que dependía de una base vacía; se corrigió en el PR #42.
+- Ajustes pedidos en la review: un ícono de cámara en lugar del emoji y una moto en la vista de la sede cuando se elige "Moto". Se hicieron y se fusionaron el mismo día (PR #43).
+- Suite automatizada al cierre: 188 pruebas en verde (`.\mvnw clean test`).
+- Los ocho escenarios mínimos de la demo funcionan de punta a punta.
 
 ## Retrospectiva
 
-- Qué funcionó:
-- Qué no funcionó:
-- Acción concreta para el cierre del proyecto:
+- Qué funcionó: el ensayo del sábado antes de la review, que encontró a tiempo la prueba frágil de HU-08; el recorrido en vivo por criterios de aceptación con los cuatro integrantes; y la revisión de los pull requests el mismo día, que dejó los arreglos del ensayo y de la review en `develop` en pocas horas (PR #42 y #43).
+- Qué no funcionó: HU-06 y HU-08 empezaron tarde, el miércoles y el jueves, y dejaron poco margen antes del congelamiento; los dailies de varios integrantes no quedaron en el repositorio el mismo día; y los detalles visuales del simulador (emoji y carro dibujado para las motos) solo se vieron en la review.
+- Acción concreta para el cierre del proyecto: cada documento de la entrega se termina el lunes 30 y lo revisa otro integrante antes de armar el `.zip` el martes 1; el miércoles, antes de exponer, se repite el ensayo de los 8 escenarios en el computador de la sustentación.
 
 ## Evidencia
 
