@@ -4,6 +4,7 @@ import { Form, Button, Alert } from 'react-bootstrap';
 import { post } from '../services/api.js';
 import BannerResultado from '../components/BannerResultado.jsx';
 import EscenaSede from '../components/EscenaSede.jsx';
+import IconoCamara from '../components/IconoCamara.jsx';
 import { useCupos } from '../hooks/useCupos.js';
 import { leerPlaca } from '../services/lectorCamara.js';
 
@@ -124,7 +125,7 @@ export default function Simulador() {
         <span className="badge-simulador">SIMULADOR</span>
       </header>
 
-      <EscenaSede placa={resultado?.placa ?? placa} abierta={abierta} />
+      <EscenaSede placa={resultado?.placa ?? placa} abierta={abierta} tipo={tipo} />
 
       <div className="my-3" aria-live="polite">
         {resultado && (
@@ -146,11 +147,17 @@ export default function Simulador() {
       <Button
         type="button"
         variant="light"
-        className="w-100 mb-1 fw-semibold"
+        className="w-100 mb-1 fw-semibold d-flex align-items-center justify-content-center gap-2"
         disabled={leyendo || enviando}
         onClick={() => camara.current?.click()}
       >
-        {leyendo ? 'Leyendo la placa…' : '📷 Leer con la cámara'}
+        {leyendo ? (
+          'Leyendo la placa…'
+        ) : (
+          <>
+            <IconoCamara /> Leer con la cámara
+          </>
+        )}
       </Button>
       <p className="sede-etiqueta text-center mb-3">
         Elige primero si es carro o moto. Foto de frente y sin flash.
