@@ -205,8 +205,8 @@ Recorrido en vivo con los cuatro integrantes, con la base limpia (`docker compos
 
 ## Evidencia
 
-- Captura del tablero al cierre: `capturas/sprint-2-tablero.png`
-- Captura del burn-up: `capturas/sprint-2-burnup.png`
+- [Tablero filtrado al Sprint 2](capturas/sprint-2-tablero.png): cuatro historias terminadas en la captura del 30 de noviembre de 2026.
+- [Burn-up filtrado al Sprint 2](capturas/sprint-2-burnup.png): evolución de las cuatro historias, vista de GitHub Projects del 30 de noviembre de 2026.
 - Release v1.0.0 (TT-08): rama `release/1.0.0` fusionada en `main` (PR #46) y de vuelta en `develop` (PR #47); etiqueta `v1.0.0` y GitHub Release publicados. `main` tiene commits de los cuatro integrantes.
 - HU-09: `capturas/s2-hu09-consultas.png`, `capturas/s2-hu09-rango-invalido.png` y `capturas/s2-hu09-pruebas.png`
 - OBS-1 y OBS-2: `capturas/s2-obs1-cobro-entrada.png` y `capturas/s2-obs2-pruebas.png`
