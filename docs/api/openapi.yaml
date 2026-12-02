@@ -1,0 +1,873 @@
+openapi: 3.1.0
+info:
+  title: API MVP Parqueadero
+  description: "Especificación exportada de la versión v1.0.0. Para probar las operaciones,\
+    \ el sistema debe estar encendido en el equipo local."
+  version: 1.0.0
+servers:
+- url: http://localhost:8080
+  description: API local con el sistema encendido
+tags:
+- name: Cupos
+  description: Cupos disponibles por tipo de vehículo
+- name: Autenticación
+  description: Inicio y cierre de sesión por rol
+- name: Consultas
+  description: Eventos de acceso y cobros con filtros
+- name: Validación manual
+  description: Lecturas dudosas que confirma o corrige el operador
+- name: Salida
+  description: Carril de salida y barrera
+- name: Entrada
+  description: Carril de entrada y clasificación del vehículo
+- name: Caja
+  description: Cobros y pagos en efectivo
+- name: Administración
+  description: Solo rol ADMINISTRADOR
+paths:
+  /api/validaciones/{eventoId}:
+    post:
+      tags:
+      - Validación manual
+      summary: Confirmar o corregir una lectura
+      description: Con la misma placa la confirma; con otra la corrige. El carril
+        decide como si la lectura fuera automática y el evento queda como lectura
+        manual con el usuario. 404 si ya fue validada; 422 si la placa no tiene formato
+        válido.
+      operationId: validar
+      parameters:
+      - name: eventoId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolicitudValidacion"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ResultadoValidacion"
+  /api/salida:
+    post:
+      tags:
+      - Salida
+      summary: Autorizar o negar la salida
+      description: Recibe la placa y su confianza (0 a 1). Responde si la barrera
+        abre y el motivo.
+      operationId: procesar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolicitudSalida"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ResultadoSalida"
+  /api/entrada:
+    post:
+      tags:
+      - Entrada
+      summary: Registrar un ingreso
+      description: "Recibe la placa y su confianza (0 a 1). Responde el resultado:\
+        \ PERMITIDO, PENDIENTE_VALIDACION o RECHAZADO, con su motivo."
+      operationId: procesar_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolicitudIngreso"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ResultadoIngreso"
+  /api/caja/pagos:
+    post:
+      tags:
+      - Caja
+      summary: Registrar el pago en efectivo
+      description: "201 con el pago y el cambio. Si el cobro ya estaba pagado responde\
+        \ 200 con el pago existente, sin crear otro. 422 si el efectivo no alcanza,\
+        \ 409 si el cobro no se puede pagar y 404 si la placa no tiene cobro."
+      operationId: pagar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolicitudPago"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PagoRegistrado"
+  /api/auth/logout:
+    post:
+      tags:
+      - Autenticación
+      summary: Cerrar sesión
+      operationId: logout
+      responses:
+        "200":
+          description: OK
+  /api/auth/login:
+    post:
+      tags:
+      - Autenticación
+      summary: Iniciar sesión
+      description: "Responde 200 con el usuario y su rol, o 401 con el mensaje \"\
+        Usuario o contraseña incorrectos\"."
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+  /api/admin/umbral:
+    post:
+      tags:
+      - Administración
+      summary: Cambiar el umbral de confianza
+      operationId: umbral
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UmbralSolicitud"
+        required: true
+      responses:
+        "422":
+          description: Unprocessable Content
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+        "400":
+          description: Bad Request
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+        "204":
+          description: No Content
+  /api/admin/tarifas/{tipo}:
+    post:
+      tags:
+      - Administración
+      summary: Cambiar las tarifas de un tipo de vehículo
+      operationId: tarifas
+      parameters:
+      - name: tipo
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TarifasSolicitud"
+        required: true
+      responses:
+        "422":
+          description: Unprocessable Content
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+        "400":
+          description: Bad Request
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+        "204":
+          description: No Content
+  /api/admin/horarios:
+    post:
+      tags:
+      - Administración
+      summary: Cambiar los horarios de las franjas
+      operationId: horarios
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HorariosSolicitud"
+        required: true
+      responses:
+        "422":
+          description: Unprocessable Content
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+        "400":
+          description: Bad Request
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+        "204":
+          description: No Content
+  /api/admin/cupos/{tipo}:
+    post:
+      tags:
+      - Administración
+      summary: Cambiar el cupo de un tipo de vehículo
+      operationId: cupo
+      parameters:
+      - name: tipo
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CupoSolicitud"
+        required: true
+      responses:
+        "422":
+          description: Unprocessable Content
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+        "400":
+          description: Bad Request
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+        "204":
+          description: No Content
+  /api/validaciones:
+    get:
+      tags:
+      - Validación manual
+      summary: Lecturas pendientes de validación
+      description: "Placa leída, confianza y carril de cada lectura que espera al\
+        \ operador. Filtro opcional: carril=ENTRADA o carril=SALIDA."
+      operationId: pendientes
+      parameters:
+      - name: carril
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LecturaPendiente"
+  /api/salida/ultima:
+    get:
+      tags:
+      - Salida
+      summary: Último intento de salida
+      description: Responde 204 si todavía no hubo ninguna lectura.
+      operationId: ultima
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ResultadoSalida"
+  /api/health:
+    get:
+      tags:
+      - health-controller
+      operationId: health
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+  /api/entrada/ultimo:
+    get:
+      tags:
+      - Entrada
+      summary: Última lectura de la entrada
+      description: Responde 204 si todavía no hubo ninguna lectura.
+      operationId: ultimo
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ResultadoIngreso"
+  /api/cupos:
+    get:
+      tags:
+      - Cupos
+      summary: Cupos disponibles por tipo de vehículo
+      description: Los ocupados son los vehículos que están adentro (estancias abiertas).
+      operationId: listar
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CupoDisponible"
+  /api/consultas/eventos:
+    get:
+      tags:
+      - Consultas
+      summary: Consultar eventos de acceso
+      description: "Filtra por placa y rango de fechas. Páginas de 20, del más reciente\
+        \ al más antiguo. 400 si la fecha final es anterior a la inicial."
+      operationId: eventos
+      parameters:
+      - name: placa
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: desde
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: hasta
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: pagina
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+  /api/consultas/cobros:
+    get:
+      tags:
+      - Consultas
+      summary: Consultar cobros
+      description: "Filtra por placa, rango de días operativos y estado (PENDIENTE,\
+        \ PAGADO, VENCIDO o ANULADO). Páginas de 20, del más reciente al más antiguo.\
+        \ 400 si el rango o el estado no son válidos."
+      operationId: cobros
+      parameters:
+      - name: placa
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: desde
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: hasta
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: estado
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: pagina
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+  /api/caja/cobros/{placa}:
+    get:
+      tags:
+      - Caja
+      summary: Buscar el cobro de una placa
+      description: Responde el cobro del día operativo o 404 con el mensaje "No hay
+        cobro pendiente para esta placa".
+      operationId: consultar
+      parameters:
+      - name: placa
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CobroConsulta"
+  /api/auth/yo:
+    get:
+      tags:
+      - Autenticación
+      summary: Usuario de la sesión actual
+      operationId: yo
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UsuarioSesion"
+  /api/admin/tarifas:
+    get:
+      tags:
+      - Administración
+      summary: Listar las tarifas vigentes
+      operationId: tarifas_1
+      responses:
+        "422":
+          description: Unprocessable Content
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+        "400":
+          description: Bad Request
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Tarifas"
+  /api/admin/configuracion:
+    get:
+      tags:
+      - Administración
+      summary: Consultar la configuración del parqueadero
+      operationId: consultar_1
+      responses:
+        "422":
+          description: Unprocessable Content
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+        "400":
+          description: Bad Request
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ConfiguracionParqueadero"
+components:
+  schemas:
+    SolicitudValidacion:
+      type: object
+      properties:
+        placa:
+          type: string
+          example: ABC123
+          maxLength: 20
+          minLength: 0
+      required:
+      - placa
+    ResultadoValidacion:
+      type: object
+      properties:
+        carril:
+          type: string
+        placa:
+          type: string
+        permitido:
+          type: boolean
+        motivo:
+          type: string
+    SolicitudSalida:
+      type: object
+      properties:
+        placa:
+          type: string
+          example: ABC123
+        confianza:
+          type: number
+          example: 0.95
+          maximum: 1.0
+          minimum: 0.0
+      required:
+      - confianza
+      - placa
+    ResultadoSalida:
+      type: object
+      properties:
+        abre:
+          type: boolean
+        motivo:
+          type: string
+        placa:
+          type: string
+        tipoVehiculo:
+          type:
+          - string
+          - "null"
+        valorPendiente:
+          type:
+          - number
+          - "null"
+        barrera:
+          type: string
+          enum:
+          - ABIERTA
+          - CERRADA
+        confianza:
+          type: number
+        ocurridoEn:
+          type: string
+          format: date-time
+        pendiente:
+          type: boolean
+        manual:
+          type: boolean
+    SolicitudIngreso:
+      type: object
+      properties:
+        placa:
+          type: string
+          example: ABC123
+          maxLength: 20
+          minLength: 0
+        confianza:
+          type: number
+          example: 0.95
+          maximum: 1.0
+          minimum: 0.0
+      required:
+      - confianza
+      - placa
+    ResultadoIngreso:
+      type: object
+      properties:
+        resultado:
+          type: string
+          enum:
+          - PERMITIDO
+          - PENDIENTE_VALIDACION
+          - RECHAZADO
+        motivo:
+          type: string
+        placa:
+          type: string
+        tipoVehiculo:
+          type: string
+        confianza:
+          type: number
+        ocurridoEn:
+          type: string
+          format: date-time
+        lleno:
+          type: boolean
+        manual:
+          type: boolean
+    SolicitudPago:
+      type: object
+      properties:
+        placa:
+          type: string
+          example: ABC123
+          minLength: 1
+        valorRecibido:
+          type: number
+          example: 10000
+          minimum: 0.0
+      required:
+      - placa
+      - valorRecibido
+    PagoRegistrado:
+      type: object
+      properties:
+        placa:
+          type: string
+        valorCobro:
+          type: number
+        valorRecibido:
+          type: number
+        cambio:
+          type: number
+        estadoCobro:
+          type: string
+        pagadoEn:
+          type: string
+          format: date-time
+        paseVigenteHasta:
+          type: string
+          format: date-time
+        recibidoPor:
+          type: string
+    LoginRequest:
+      type: object
+      properties:
+        usuario:
+          type: string
+          minLength: 1
+        contrasena:
+          type: string
+          minLength: 1
+      required:
+      - contrasena
+      - usuario
+    UmbralSolicitud:
+      type: object
+      properties:
+        valor:
+          type: number
+      required:
+      - valor
+    TarifasSolicitud:
+      type: object
+      properties:
+        diurna:
+          type: number
+        nocturna:
+          type: number
+      required:
+      - diurna
+      - nocturna
+    HorariosSolicitud:
+      type: object
+      properties:
+        inicioDiurno:
+          type: string
+          format: time-local
+        finDiurno:
+          type: string
+          format: time-local
+        inicioNocturno:
+          type: string
+          format: time-local
+        finNocturno:
+          type: string
+          format: time-local
+      required:
+      - finDiurno
+      - finNocturno
+      - inicioDiurno
+      - inicioNocturno
+    CupoSolicitud:
+      type: object
+      properties:
+        capacidad:
+          type: number
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - capacidad
+    LecturaPendiente:
+      type: object
+      properties:
+        eventoId:
+          type: string
+          format: uuid
+        carril:
+          type: string
+        placaLeida:
+          type: string
+        placa:
+          type: string
+        tipoVehiculo:
+          type: string
+        confianza:
+          type: number
+        ocurridoEn:
+          type: string
+          format: date-time
+    CupoDisponible:
+      type: object
+      properties:
+        codigo:
+          type: string
+          example: CARRO
+        nombre:
+          type: string
+          example: Carro
+        capacidad:
+          type: integer
+          format: int32
+        ocupados:
+          type: integer
+          format: int32
+        disponibles:
+          type: integer
+          format: int32
+        lleno:
+          type: boolean
+    CobroConsulta:
+      type: object
+      properties:
+        placa:
+          type: string
+        tipoVehiculo:
+          type: string
+        diaOperativo:
+          type: string
+          format: date
+        franja:
+          type: string
+        tarifaAplicada:
+          type: string
+        valor:
+          type: number
+        estado:
+          type: string
+    UsuarioSesion:
+      type: object
+      properties:
+        usuario:
+          type: string
+        rol:
+          type: string
+    Tarifas:
+      type: object
+      properties:
+        tipoId:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        nombre:
+          type: string
+        diurna:
+          type: number
+        nocturna:
+          type: number
+    ConfiguracionParqueadero:
+      type: object
+      properties:
+        tarifas:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tarifas"
+        horarios:
+          $ref: "#/components/schemas/Horarios"
+        cupos:
+          type: array
+          items:
+            $ref: "#/components/schemas/Cupo"
+        umbral:
+          type: number
+    Cupo:
+      type: object
+      properties:
+        tipoVehiculoId:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        nombre:
+          type: string
+        capacidad:
+          type: integer
+          format: int32
+        ocupados:
+          type: integer
+          format: int32
+    Horarios:
+      type: object
+      properties:
+        inicioDiurno:
+          type: string
+          format: time-local
+        finDiurno:
+          type: string
+          format: time-local
+        inicioNocturno:
+          type: string
+          format: time-local
+        finNocturno:
+          type: string
+          format: time-local
