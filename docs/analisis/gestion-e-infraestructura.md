@@ -4,7 +4,7 @@
 
 - **Herramienta de gestión:** [MVP Parqueadero en GitHub Projects](https://github.com/users/valentina-970/projects/1). El equipo utilizó el tablero para asignar, estimar y seguir las historias. Los criterios de aceptación y casos de prueba están en el [Product Backlog](https://github.com/valentina-970/mvp-parqueadero/blob/develop/docs/contexto/03-product-backlog.md). El tablero registra nueve historias terminadas.
 - **Repositorio:** [valentina-970/mvp-parqueadero](https://github.com/valentina-970/mvp-parqueadero). Los cambios se integraron por PR a `develop`; el entregable ejecutable toma el código de la [versión `v1.0.0`](https://github.com/valentina-970/mvp-parqueadero/releases/tag/v1.0.0).
-- **Video de funcionamiento:** [Juan Camilo: insertar enlace público cuando esté publicado].
+- **Video de funcionamiento:** [recorrido de los ocho escenarios de la demo sobre el sistema en ejecución](https://drive.google.com/file/d/1rOE67xBbele5_fbPY9znboldwDFn1XWC/view).
 - **Planning Poker:** el equipo estimó el backlog el 16 de noviembre de 2026 con la escala 1, 2, 3, 5, 8 y 13. HU-05, inicio de sesión por rol, fue el pivote de 3 puntos. El backlog sumó 36 puntos: 24 del Sprint 1 y 12 del Sprint 2. Las votaciones y sus imágenes se encuentran en el [registro de estimación](https://github.com/valentina-970/mvp-parqueadero/blob/develop/docs/scrum/planning-poker.md) y la [carpeta de capturas](https://github.com/valentina-970/mvp-parqueadero/tree/develop/docs/scrum/capturas).
 - **Evidencia del cierre:** Sprint 1 ([tablero](../scrum/capturas/sprint-1-tablero.png), [burn-up](../scrum/capturas/sprint-1-burnup.png)) y Sprint 2 ([tablero](../scrum/capturas/sprint-2-tablero.png), [burn-up](../scrum/capturas/sprint-2-burnup.png)). Las cuatro imágenes son capturas de GitHub Projects del 30 de noviembre de 2026, con el filtro del sprint correspondiente. El burn-up del tablero cuenta historias, no puntos.
 
@@ -31,6 +31,41 @@ Con el backend iniciado y los puertos por defecto, [Swagger UI](http://localhost
 | Caja | `GET /api/caja/cobros/{placa}`, `POST /api/caja/pagos` |
 | Administración | `GET /api/admin/configuracion`; `POST /api/admin/tarifas/{tipo}`, `/api/admin/horarios`, `/api/admin/cupos/{tipo}` y `/api/admin/umbral` |
 | Consultas y salud | `GET /api/consultas/eventos`, `GET /api/consultas/cobros`, `GET /api/health` |
+
+## D.4 Herramientas utilizadas
+
+Esta tabla reúne las herramientas con las que se construyó, probó y gestionó el MVP. Las versiones de las herramientas instaladas corresponden al [registro del equipo](../scrum/versiones-herramientas.md) y las de las librerías, a los archivos del proyecto (`backend/pom.xml` y `frontend/package-lock.json`). Todas son gratuitas, en línea con la restricción de costo cero.
+
+| Grupo | Herramienta | Versión | Uso en el proyecto |
+|---|---|---|---|
+| Backend | Java (JDK Eclipse Temurin) | 21 (21.0.12.1) | Lenguaje y entorno de ejecución del backend. |
+| Backend | Spring Boot | 4.1.2 | Base del backend: API REST, Spring Security (sesión y roles) y Spring Data JPA. |
+| Backend | Apache Maven (Maven Wrapper) | 3.10.0 | Compila el backend y ejecuta las pruebas (`mvnw`). |
+| Backend | Flyway | Spring Boot 4.1.2 | Crea y versiona el esquema de la base de datos (migraciones V1 y V2). |
+| Backend | springdoc-openapi (Swagger UI) | 3.2.0 | Documenta la API y permite probarla desde el navegador. |
+| Backend | JUnit y Mockito | Spring Boot 4.1.2 | Pruebas unitarias y de integración (188 pruebas automatizadas). |
+| Frontend | Node.js | v24.19.0 | Entorno para instalar dependencias y compilar el frontend. |
+| Frontend | npm | 11.17.0 | Gestor de paquetes del frontend. |
+| Frontend | React | 19.3.1 | Interfaz web del operador y del administrador. |
+| Frontend | Vite | 8.3.8 | Servidor de desarrollo y compilación del frontend. |
+| Frontend | React Router | 7.18.5 | Navegación entre pantallas. |
+| Frontend | Bootstrap y React-Bootstrap | 5.3.9 y 2.10.10 | Estilos y componentes visuales. |
+| Frontend | Tesseract.js | 7.0.0 | Lectura de la placa (OCR) en el navegador a partir de la foto del celular. |
+| Frontend | ESLint | 10.15.0 | Revisión estática del código del frontend en el pipeline. |
+| Datos y ejecución | PostgreSQL | 16 (imagen `postgres:16`) | Base de datos relacional del MVP. |
+| Datos y ejecución | Docker Desktop | Motor 29.9.3 | Ejecuta los contenedores de la base, la API y el frontend. |
+| Datos y ejecución | Docker Compose | v5.7.0 | Levanta todo el sistema con un comando (`docker compose up -d --build`). |
+| Datos y ejecución | Nginx | 1.27 (imagen `nginx:1.27-alpine`) | Sirve el frontend y reenvía las peticiones de `/api` al backend. |
+| Gestión, diseño y apoyo | Git | 2.55.0.windows.4 | Control de versiones con ramas Gitflow. |
+| Gestión, diseño y apoyo | GitHub | — | Repositorio, pull requests, tablero Scrum (GitHub Projects) y pipeline de pruebas (GitHub Actions). |
+| Gestión, diseño y apoyo | Visual Studio Code | 1.146.0 | Editor de código. |
+| Gestión, diseño y apoyo | Figma | — | Mockups de las pantallas. |
+| Gestión, diseño y apoyo | draw.io | — | Diagramas de casos de uso y de clases, elaborados a mano. |
+| Gestión, diseño y apoyo | dbdiagram.io (DBML) | — | Modelo entidad-relación de la base de datos. |
+| Gestión, diseño y apoyo | AWS Pricing Calculator | — | Estimación del costo de la propuesta de infraestructura. |
+| Gestión, diseño y apoyo | Claude (Anthropic) | — | Asistente de inteligencia artificial de apoyo en programación y documentación (Anthropic, 2026); no se usó para los diagramas. |
+
+*Nota.* El guion (—) indica un servicio en línea o una versión que el equipo no registró. Flyway, JUnit y Mockito usan la versión que define Spring Boot 4.1.2.
 
 # Propuesta de infraestructura para producción
 
@@ -101,6 +136,8 @@ Una sede está respaldada por el [PDF exportado de AWS](infraestructura/AWS-1-se
 Amazon Web Services. (s. f.-a). *AWS Pricing Calculator*. https://calculator.aws/
 
 Amazon Web Services. (s. f.-b). *Cloud services pricing*. https://aws.amazon.com/pricing/services/
+
+Anthropic. (2026). *Claude* (versión de noviembre de 2026) [Modelo de lenguaje de gran tamaño]. https://claude.ai/
 
 Congreso de la República de Colombia. (2012). *Ley Estatutaria 1581 de 2012*. Diario Oficial n.º 48.587. https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981
 

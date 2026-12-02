@@ -10,15 +10,15 @@ Total: 36 puntos (Sprint 1: 24; Sprint 2: 12). El orden es el orden de prioridad
 
 | ID | Historia | Cubre | Prioridad | Sprint | Responsable | Puntos | Rama |
 |---|---|---|---|---|---|---|---|
-| HU-01 | Registrar el ingreso y clasificar el vehículo | F-01, F-02 | Alta | 1 | Juan | 5 | `feature/HU-01-ingreso-placa` |
-| HU-02 | Generar el cobro del día operativo | F-03 | Alta | 1 | Miguel | 8 | `feature/HU-02-generacion-cobro` |
-| HU-03 | Registrar el pago en efectivo | F-04 | Alta | 1 | Valentina | 5 | `feature/HU-03-registro-pago` |
-| HU-04 | Autorizar o negar la salida | F-05 | Alta | 1 | Juan Manuel | 3 | `feature/HU-04-salida` |
-| HU-05 | Iniciar sesión según el rol | F-10 | Alta | 1 | Juan Manuel | 3 | `feature/HU-05-acceso-roles` |
-| HU-06 | Validar manualmente una lectura dudosa | F-06 | Media | 2 | Miguel | 5 | `feature/HU-06-lectura-manual` |
-| HU-07 | Controlar los cupos por tipo de vehículo | F-07 | Media | 2 | Juan Manuel | 2 | `feature/HU-07-cupos` |
-| HU-08 | Administrar tarifas, franjas y cupos | F-08 | Media | 2 | Valentina | 3 | `feature/HU-08-admin-tarifas` |
-| HU-09 | Consultar eventos y cobros | F-09 | Media | 2 | Juan | 2 | `feature/HU-09-consultas` |
+| [HU-01](https://github.com/valentina-970/mvp-parqueadero/issues/3) | Registrar el ingreso y clasificar el vehículo | F-01, F-02 | Alta | 1 | Juan | 5 | `feature/HU-01-ingreso-placa` |
+| [HU-02](https://github.com/valentina-970/mvp-parqueadero/issues/4) | Generar el cobro del día operativo | F-03 | Alta | 1 | Miguel | 8 | `feature/HU-02-generacion-cobro` |
+| [HU-03](https://github.com/valentina-970/mvp-parqueadero/issues/5) | Registrar el pago en efectivo | F-04 | Alta | 1 | Valentina | 5 | `feature/HU-03-registro-pago` |
+| [HU-04](https://github.com/valentina-970/mvp-parqueadero/issues/6) | Autorizar o negar la salida | F-05 | Alta | 1 | Juan Manuel | 3 | `feature/HU-04-salida` |
+| [HU-05](https://github.com/valentina-970/mvp-parqueadero/issues/7) | Iniciar sesión según el rol | F-10 | Alta | 1 | Juan Manuel | 3 | `feature/HU-05-acceso-roles` |
+| [HU-06](https://github.com/valentina-970/mvp-parqueadero/issues/8) | Validar manualmente una lectura dudosa | F-06 | Media | 2 | Miguel | 5 | `feature/HU-06-lectura-manual` |
+| [HU-07](https://github.com/valentina-970/mvp-parqueadero/issues/9) | Controlar los cupos por tipo de vehículo | F-07 | Media | 2 | Juan Manuel | 2 | `feature/HU-07-cupos` |
+| [HU-08](https://github.com/valentina-970/mvp-parqueadero/issues/10) | Administrar tarifas, franjas y cupos | F-08 | Media | 2 | Valentina | 3 | `feature/HU-08-admin-tarifas` |
+| [HU-09](https://github.com/valentina-970/mvp-parqueadero/issues/11) | Consultar eventos y cobros | F-09 | Media | 2 | Juan | 2 | `feature/HU-09-consultas` |
 
 Las referencias SG-xx (supuestos del grupo) están en `02-decisiones-del-grupo.md`.
 
